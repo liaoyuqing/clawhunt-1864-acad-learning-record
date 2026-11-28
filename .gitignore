@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+clean/
+*.db
+docs/checks/alembic-demo.db
+REQUIREMENT.md
+raw-problem-1864.json
+session-id.txt
+HANDOFF.md

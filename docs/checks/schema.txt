@@ -1,0 +1,28 @@
+table: True
+columns: 20
+  - id
+  - org_id
+  - site_id
+  - contact_id
+  - company_id
+  - course_id
+  - session_id
+  - enrollment_id
+  - status
+  - checked_in_at
+  - duration_min
+  - source
+  - corrected_by
+  - correction_note
+  - corrected_at
+  - profile_synced_at
+  - created_at
+  - created_by
+  - updated_at
+  - deleted_at
+indexes:
+  - ix_acad_learning_record_company_id ['company_id']
+  - ix_acad_learning_record_contact_id_status ['contact_id', 'status']
+  - ix_acad_learning_record_session_id ['session_id']
+unique:
+  - uq_acad_learning_record_enrollment_id ['enrollment_id']
