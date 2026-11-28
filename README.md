@@ -163,3 +163,16 @@ python -m pytest -q
 ```
 
 预期与实测输出见 `docs/checks/pytest.log`。
+
+## 证据文件
+
+| 验收 / 项目 | 证据文件 |
+| --- | --- |
+| AC1 唯一性 | `evidence/ac1-test-output.txt`（pytest -k ac1） |
+| AC2 状态枚举 | `evidence/ac2-test-output.txt`（pytest -k ac2） |
+| AC3 README 状态说明 | `evidence/ac3-test-output.txt`（pytest -k ac3） |
+| 全量测试 | `docs/checks/pytest.log` |
+| 干净克隆全量测试 | `docs/checks/clean-clone-pytest.log` |
+| 迁移执行原始输出 | `docs/checks/alembic-upgrade.log` |
+| 迁移后表结构 | `docs/checks/schema.txt` |
+| 密钥扫描 | `docs/checks/secret-scan.txt` |
