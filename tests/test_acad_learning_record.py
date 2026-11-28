@@ -225,6 +225,27 @@ def test_manual_correction_overrides_duration(
     assert corrected.corrected_at is not None
 
 
+def test_manual_correction_without_duration_keeps_existing_value(
+    db_session, ids, crm, course_session, enrollment
+):
+    record = _create(db_session, ids, crm, course_session, enrollment)
+    corrected = apply_manual_correction(
+        db_session,
+        record,
+        corrected_by=ids["employee_id"],
+        correction_note="员工补录：仅更正签到时间",
+    )
+    assert corrected.duration_min == course_session.duration_min
+
+
+def test_direct_insert_without_duration_min_is_rejected(db_session, ids):
+    record = _row(ids, duration_min=None)
+    with pytest.raises(IntegrityError):
+        db_session.add(record)
+        db_session.commit()
+    db_session.rollback()
+
+
 def test_correction_note_at_200_chars_accepted(
     db_session, ids, crm, course_session, enrollment
 ):
