@@ -98,7 +98,7 @@ acad_learning_record
 
 - 契约：`acad/services/crm_stub.py` 的 `CrmClient.is_member(contact_id: UUID) -> bool`
 - 桩实现：`InMemoryCrmClient`（测试与本地联调）
-- 注入点：`create_learning_record(session, *, enrollment, course_session, crm, ...)` 的 `crm` 参数
+- 传入位置：`create_learning_record(session, *, enrollment, course_session, crm, ...)` 的 `crm` 参数
 - 对接真实 S2-CRM 时：实现一个满足 `CrmClient` 协议的 HTTP 客户端（只调用 CRM 的会员查询接口），
   在应用装配处替换 `InMemoryCrmClient` 即可，业务代码无需改动。
 
