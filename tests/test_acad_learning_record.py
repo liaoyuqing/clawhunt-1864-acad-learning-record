@@ -11,7 +11,10 @@ from sqlalchemy.exc import IntegrityError
 
 from acad.models.acad_learning_record import (
     CORRECTION_NOTE_MAX_LENGTH,
+    STATUS_ENTRY_CONDITIONS,
+    STATUS_WRITERS,
     AcadLearningRecord,
+    LearningRecordStatus,
 )
 from acad.services.crm_stub import InMemoryCrmClient
 from acad.services.learning_record_service import (
@@ -84,6 +87,7 @@ def _row(ids, **overrides):
         enrollment_id=ids["enrollment_id"],
         status="enrolled",
         source="checkin",
+        duration_min=90,
     )
     payload.update(overrides)
     return AcadLearningRecord(**payload)
@@ -151,9 +155,16 @@ def test_source_only_accepts_two_values(db_session, ids):
 # AC3: README 写明每个状态的进入条件与写入方
 # ---------------------------------------------------------------------------
 def test_ac3_readme_documents_each_status():
+    # 代码里的状态映射与枚举必须一一对应
+    enum_values = {status.value for status in LearningRecordStatus}
+    assert set(STATUS_ENTRY_CONDITIONS) == enum_values
+    assert set(STATUS_WRITERS) == enum_values
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    for status in ("enrolled", "completed", "absent", "cancelled"):
+    for status in sorted(enum_values):
         assert status in readme, f"README 缺少状态 {status} 的说明"
+        assert STATUS_WRITERS[status] in readme, (
+            f"README 缺少状态 {status} 的写入方 {STATUS_WRITERS[status]}"
+        )
     for word in ("进入条件", "写入方"):
         assert word in readme, f"README 缺少 {word} 段落"
 

@@ -1,28 +1,33 @@
 table: True
 columns: 20
-  - id
-  - org_id
-  - site_id
-  - contact_id
-  - company_id
-  - course_id
-  - session_id
-  - enrollment_id
-  - status
-  - checked_in_at
-  - duration_min
-  - source
-  - corrected_by
-  - correction_note
-  - corrected_at
-  - profile_synced_at
-  - created_at
-  - created_by
-  - updated_at
-  - deleted_at
+  - id nullable= False
+  - org_id nullable= False
+  - site_id nullable= False
+  - contact_id nullable= False
+  - company_id nullable= False
+  - course_id nullable= False
+  - session_id nullable= False
+  - enrollment_id nullable= False
+  - status nullable= False
+  - checked_in_at nullable= True
+  - duration_min nullable= False
+  - source nullable= False
+  - corrected_by nullable= True
+  - correction_note nullable= True
+  - corrected_at nullable= True
+  - profile_synced_at nullable= True
+  - created_at nullable= False
+  - created_by nullable= True
+  - updated_at nullable= False
+  - deleted_at nullable= True
 indexes:
   - ix_acad_learning_record_company_id ['company_id']
   - ix_acad_learning_record_contact_id_status ['contact_id', 'status']
   - ix_acad_learning_record_session_id ['session_id']
 unique:
   - uq_acad_learning_record_enrollment_id ['enrollment_id']
+check:
+  - ck_acad_learning_record_correction_note_len correction_note IS NULL OR length(correction_note) <= 200
+  - ck_acad_learning_record_duration_min_non_negative duration_min >= 0
+  - ck_acad_learning_record_source source IN ('checkin', 'manual')
+  - ck_acad_learning_record_status status IN ('enrolled', 'completed', 'absent', 'cancelled')

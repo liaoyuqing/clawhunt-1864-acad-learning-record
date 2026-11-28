@@ -29,7 +29,7 @@ def upgrade() -> None:
         sa.Column("enrollment_id", sa.Uuid(), nullable=False),
         sa.Column("status", sa.String(length=16), nullable=False),
         sa.Column("checked_in_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("duration_min", sa.Integer(), nullable=True),
+        sa.Column("duration_min", sa.Integer(), nullable=False),
         sa.Column("source", sa.String(length=16), nullable=False),
         sa.Column("corrected_by", sa.Uuid(), nullable=True),
         sa.Column("correction_note", sa.String(length=200), nullable=True),
@@ -60,6 +60,10 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "source IN ('checkin', 'manual')",
             name="ck_acad_learning_record_source",
+        ),
+        sa.CheckConstraint(
+            "duration_min >= 0",
+            name="ck_acad_learning_record_duration_min_non_negative",
         ),
         sa.CheckConstraint(
             "correction_note IS NULL OR length(correction_note) <= 200",

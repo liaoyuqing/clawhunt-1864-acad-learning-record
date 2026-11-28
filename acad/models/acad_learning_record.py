@@ -44,6 +44,22 @@ class LearningRecordSource(str, Enum):
 
 CORRECTION_NOTE_MAX_LENGTH = 200
 
+#: 每个状态的进入条件（README 与本表互为独立来源，测试交叉校验）。
+STATUS_ENTRY_CONDITIONS: dict[str, str] = {
+    "enrolled": "会员报名成功后创建；非会员报名不创建",
+    "completed": "线下签到后写入 checked_in_at，签到即完成",
+    "absent": "课期结束仍无签到",
+    "cancelled": "报名被取消",
+}
+
+#: 每个状态的写入方（服务函数名）。
+STATUS_WRITERS: dict[str, str] = {
+    "enrolled": "create_learning_record",
+    "completed": "mark_completed",
+    "absent": "mark_absent",
+    "cancelled": "mark_cancelled",
+}
+
 
 class AcadLearningRecord(AuditMixin, Base):
     __tablename__ = "acad_learning_record"
@@ -59,7 +75,7 @@ class AcadLearningRecord(AuditMixin, Base):
     checked_in_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
-    duration_min: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    duration_min: Mapped[int] = mapped_column(Integer, nullable=False)
     source: Mapped[str] = mapped_column(
         String(16), nullable=False, default=LearningRecordSource.CHECKIN.value
     )
@@ -83,6 +99,10 @@ class AcadLearningRecord(AuditMixin, Base):
         CheckConstraint(
             "source IN ('checkin', 'manual')",
             name="ck_acad_learning_record_source",
+        ),
+        CheckConstraint(
+            "duration_min >= 0",
+            name="ck_acad_learning_record_duration_min_non_negative",
         ),
         CheckConstraint(
             "correction_note IS NULL OR length(correction_note) <= 200",

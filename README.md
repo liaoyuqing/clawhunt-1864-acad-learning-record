@@ -63,7 +63,7 @@ acad_learning_record
 ├─ enrollment_id(UUID)      报名，UNIQUE
 ├─ status                   枚举：enrolled / completed / absent / cancelled（CheckConstraint）
 ├─ checked_in_at            签到时间（线下签到即完成）
-├─ duration_min             学时分钟数，默认取课期时长，可被员工补录覆盖
+├─ duration_min             学时分钟数（NOT NULL，>=0），默认取课期时长，可被员工补录覆盖
 ├─ source                   枚举：checkin（签到自动）/ manual（员工补录）
 ├─ corrected_by             补录员工
 ├─ correction_note          纠正说明，≤200 字（数据库 CheckConstraint + 服务层校验）
