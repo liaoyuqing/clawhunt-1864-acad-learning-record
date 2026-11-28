@@ -351,3 +351,20 @@ def test_alembic_migration_creates_table_and_indexes(tmp_path):
         assert REQUIRED_INDEXES <= names
     finally:
         migration_engine.dispose()
+
+
+def test_uuid_columns_use_char32_on_sqlite():
+    """SQLAlchemy 2 的 Uuid 在 SQLite 上是 CHAR(32) 文本，不是 INTEGER 亲和。"""
+    from sqlalchemy.dialects import sqlite as sqlite_dialect
+
+    dialect = sqlite_dialect.dialect()
+    for column_name in (
+        "id",
+        "contact_id",
+        "company_id",
+        "course_id",
+        "session_id",
+        "enrollment_id",
+    ):
+        column = AcadLearningRecord.__table__.c[column_name]
+        assert column.type.compile(dialect=dialect).upper() == "CHAR(32)"

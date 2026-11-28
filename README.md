@@ -148,9 +148,10 @@ python -m pytest -q tests/test_acad_learning_record.py -k alembic
 | 指标 | 值 | 来源 |
 | --- | --- | --- |
 | 测试文件 | 1 个（test_acad_learning_record.py） | tests/ 目录 |
-| 测试函数 | 24 个 | grep -c def_test_ |
-| pytest 收集用例 | 27 个（24 个函数中 test_ac2_four_status_values_accepted 参数化展开为 4 组） | docs/checks/test-list.txt |
-| 测试用例 | 27 个通过、0 失败 | docs/checks/pytest.log 末行 |
+| 测试函数 | 25 个 | grep -c def_test_ |
+| pytest 收集用例 | 28 个（25 个函数中 test_ac2_four_status_values_accepted 参数化展开为 4 组） | docs/checks/test-list.txt |
+| 测试用例 | 28 个通过、0 失败 | docs/checks/pytest.log 末行 |
+| UUID 列的 SQLite 类型 | CHAR(32)（SQLAlchemy 2 Uuid 编译结果，不是 INTEGER 亲和） | docs/checks/schema.txt |
 | pytest 退出码 | 0 | docs/checks/pytest.log |
 | 迁移 revision | 1 个 | migrations/versions/ |
 | 建表列数 | 20 | docs/checks/schema.txt |

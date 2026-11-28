@@ -1,25 +1,25 @@
 table: True
 columns: 20
-  - id nullable= False
-  - org_id nullable= False
-  - site_id nullable= False
-  - contact_id nullable= False
-  - company_id nullable= False
-  - course_id nullable= False
-  - session_id nullable= False
-  - enrollment_id nullable= False
-  - status nullable= False
-  - checked_in_at nullable= True
-  - duration_min nullable= False
-  - source nullable= False
-  - corrected_by nullable= True
-  - correction_note nullable= True
-  - corrected_at nullable= True
-  - profile_synced_at nullable= True
-  - created_at nullable= False
-  - created_by nullable= True
-  - updated_at nullable= False
-  - deleted_at nullable= True
+  - id type= CHAR(32) nullable= False
+  - org_id type= CHAR(32) nullable= False
+  - site_id type= CHAR(32) nullable= False
+  - contact_id type= CHAR(32) nullable= False
+  - company_id type= CHAR(32) nullable= False
+  - course_id type= CHAR(32) nullable= False
+  - session_id type= CHAR(32) nullable= False
+  - enrollment_id type= CHAR(32) nullable= False
+  - status type= VARCHAR(16) nullable= False
+  - checked_in_at type= DATETIME nullable= True
+  - duration_min type= INTEGER nullable= False
+  - source type= VARCHAR(16) nullable= False
+  - corrected_by type= CHAR(32) nullable= True
+  - correction_note type= VARCHAR(200) nullable= True
+  - corrected_at type= DATETIME nullable= True
+  - profile_synced_at type= DATETIME nullable= True
+  - created_at type= DATETIME nullable= False
+  - created_by type= CHAR(32) nullable= True
+  - updated_at type= DATETIME nullable= False
+  - deleted_at type= DATETIME nullable= True
 indexes:
   - ix_acad_learning_record_company_id ['company_id']
   - ix_acad_learning_record_contact_id_status ['contact_id', 'status']

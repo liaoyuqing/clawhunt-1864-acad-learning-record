@@ -29,5 +29,6 @@ tests/test_acad_learning_record.py::test_soft_delete_columns_default_to_null
 tests/test_acad_learning_record.py::test_common_columns_present
 tests/test_acad_learning_record.py::test_required_indexes_exist
 tests/test_acad_learning_record.py::test_alembic_migration_creates_table_and_indexes
+tests/test_acad_learning_record.py::test_uuid_columns_use_char32_on_sqlite
 
-27 tests collected in 0.02s
+28 tests collected in 0.02s
