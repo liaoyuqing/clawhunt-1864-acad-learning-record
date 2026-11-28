@@ -149,6 +149,7 @@ python -m pytest -q tests/test_acad_learning_record.py -k alembic
 | --- | --- | --- |
 | 测试文件 | 1 个（test_acad_learning_record.py） | tests/ 目录 |
 | 测试函数 | 24 个 | grep -c def_test_ |
+| pytest 收集用例 | 27 个（24 个函数中 test_ac2_four_status_values_accepted 参数化展开为 4 组） | docs/checks/test-list.txt |
 | 测试用例 | 27 个通过、0 失败 | docs/checks/pytest.log 末行 |
 | pytest 退出码 | 0 | docs/checks/pytest.log |
 | 迁移 revision | 1 个 | migrations/versions/ |
@@ -172,6 +173,7 @@ python -m pytest -q
 | AC2 状态枚举 | `evidence/ac2-test-output.txt`（pytest -k ac2） |
 | AC3 README 状态说明 | `evidence/ac3-test-output.txt`（pytest -k ac3） |
 | 全量测试 | `docs/checks/pytest.log` |
+| 用例清单（含参数化展开） | docs/checks/test-list.txt |
 | 干净克隆全量测试 | `docs/checks/clean-clone-pytest.log` |
 | 迁移执行原始输出 | `docs/checks/alembic-upgrade.log` |
 | 迁移后表结构 | `docs/checks/schema.txt` |
