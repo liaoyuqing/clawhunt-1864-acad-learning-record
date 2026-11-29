@@ -6,7 +6,7 @@ unique constraint and the CHECK constraints exercised by the tests are the ones 
 migration actually installs.
 
 Connection settings come from the ``TEST_DATABASE_URL`` environment variable, for
-example ``postgresql+psycopg://postgres@127.0.0.1:5432/postgres``. Each test session
+example ``postgresql+psycopg://postgres@<db-host>:5432/postgres``. Each test session
 creates a throw-away database, migrates it, and drops it afterwards.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def _require_base_url() -> URL:
         pytest.exit(
             "TEST_DATABASE_URL is not set. These tests run against PostgreSQL 16, "
             "not SQLite. Example:\n"
-            "  TEST_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:5432/postgres "
+            "  TEST_DATABASE_URL=postgresql+psycopg://postgres@<db-host>:5432/postgres "
             "python -m pytest -v",
             returncode=2,
         )

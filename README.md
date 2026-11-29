@@ -50,7 +50,7 @@ pytest.ini
 每次运行会新建一个 `acad_test_<随机后缀>` 的临时库，跑完即删：
 
 ```bash
-export TEST_DATABASE_URL="postgresql+psycopg://postgres@127.0.0.1:5432/postgres"
+export TEST_DATABASE_URL="postgresql+psycopg://postgres@<db-host>:5432/postgres"
 python -m pytest -v
 ```
 
@@ -125,7 +125,7 @@ acad_learning_record
 以下命令都在仓库根目录执行，前置条件只有一条：`TEST_DATABASE_URL` 指向可连的 PostgreSQL 16。
 
 ```bash
-export TEST_DATABASE_URL="postgresql+psycopg://postgres@127.0.0.1:5432/postgres"
+export TEST_DATABASE_URL="postgresql+psycopg://postgres@<db-host>:5432/postgres"
 ```
 
 ### AC1 同一 enrollment_id 第二条学习记录插入失败
@@ -185,7 +185,7 @@ ix_acad_learning_record_session_id | (session_id)
 一条命令重跑全部取证（临时库、跑完即删）：
 
 ```bash
-python scripts/pg_evidence.py --database-url "postgresql+psycopg://postgres@127.0.0.1:5432/postgres"
+python scripts/pg_evidence.py --database-url "postgresql+psycopg://postgres@<db-host>:5432/postgres"
 ```
 
 ## 实测数字

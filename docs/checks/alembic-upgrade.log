@@ -1,4 +1,4 @@
-$ createdb acad_evidence_c21ec9c869
+$ createdb acad_evidence_a220d47a56
 $ psql -c 'SHOW server_version' -> PostgreSQL 16.2
 $ DATABASE_URL=postgresql+psycopg://<host>/<db> python -m alembic upgrade head
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.

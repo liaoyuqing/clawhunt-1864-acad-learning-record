@@ -1,7 +1,7 @@
 """Reproduce the PostgreSQL 16 evidence: fresh database, real migration chain, constraint tests.
 
 Usage:
-    python scripts/pg_evidence.py --database-url postgresql+psycopg://postgres@127.0.0.1:5432/postgres
+    python scripts/pg_evidence.py --database-url postgresql+psycopg://postgres@<db-host>:5432/postgres
 
 Creates a throw-away database, runs alembic upgrade head / downgrade -1 / upgrade head
 against it, dumps the schema objects the migration installed, then runs the test suite
