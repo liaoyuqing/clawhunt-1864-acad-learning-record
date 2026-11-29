@@ -1,7 +1,4 @@
-C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
-The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
-
-  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+﻿$ TEST_DATABASE_URL=<postgresql-16> python -m pytest --collect-only -q
 tests/test_acad_learning_record.py::test_ac1_second_record_same_enrollment_rejected_by_service
 tests/test_acad_learning_record.py::test_ac1_duplicate_enrollment_id_violates_unique_constraint
 tests/test_acad_learning_record.py::test_ac1_unique_constraint_is_named
@@ -30,7 +27,9 @@ tests/test_acad_learning_record.py::test_profile_synced_at_is_null_until_synced
 tests/test_acad_learning_record.py::test_soft_delete_columns_default_to_null
 tests/test_acad_learning_record.py::test_common_columns_present
 tests/test_acad_learning_record.py::test_required_indexes_exist
+tests/test_acad_learning_record.py::test_server_is_postgresql_16
 tests/test_acad_learning_record.py::test_alembic_migration_creates_table_and_indexes
-tests/test_acad_learning_record.py::test_uuid_columns_use_char32_on_sqlite
+tests/test_acad_learning_record.py::test_migration_downgrade_drops_table_and_upgrade_restores_it
+tests/test_acad_learning_record.py::test_uuid_columns_are_native_uuid_on_postgresql
 
-30 tests collected in 0.02s
+32 tests collected in 0.06s
