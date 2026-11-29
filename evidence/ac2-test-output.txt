@@ -1,2 +1,16 @@
-.....                                                                    [100%]
-5 passed, 25 deselected in 0.07s
+﻿$ TEST_DATABASE_URL=<postgresql-16> python -m pytest -v -k ac2
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\Administrator\.venvs\hf-bgm\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: E:\AI接单\Clawhunt-2\delivery\work\1864
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.5.0, cov-6.0.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+collecting ... collected 32 items / 27 deselected / 5 selected
+tests/test_acad_learning_record.py::test_ac2_invalid_status_rejected_by_database PASSED [ 20%]
+tests/test_acad_learning_record.py::test_ac2_four_status_values_accepted[enrolled] PASSED [ 40%]
+tests/test_acad_learning_record.py::test_ac2_four_status_values_accepted[completed] PASSED [ 60%]
+tests/test_acad_learning_record.py::test_ac2_four_status_values_accepted[absent] PASSED [ 80%]
+tests/test_acad_learning_record.py::test_ac2_four_status_values_accepted[cancelled] PASSED [100%]
+====================== 5 passed, 27 deselected in 1.20s =======================
+exit_code=0

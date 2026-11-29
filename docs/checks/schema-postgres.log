@@ -1,0 +1,34 @@
+-- columns
+id | uuid | NO | 
+org_id | uuid | NO | 
+site_id | uuid | NO | 
+contact_id | uuid | NO | 
+company_id | uuid | NO | 
+course_id | uuid | NO | 
+session_id | uuid | NO | 
+enrollment_id | uuid | NO | 
+status | character varying | NO | 16
+checked_in_at | timestamp with time zone | YES | 
+duration_min | integer | NO | 
+source | character varying | NO | 16
+corrected_by | uuid | YES | 
+correction_note | character varying | YES | 200
+corrected_at | timestamp with time zone | YES | 
+profile_synced_at | timestamp with time zone | YES | 
+created_at | timestamp with time zone | NO | 
+created_by | uuid | YES | 
+updated_at | timestamp with time zone | NO | 
+deleted_at | timestamp with time zone | YES | 
+-- constraints
+ck_acad_learning_record_correction_note_len | c | CHECK (((correction_note IS NULL) OR (length((correction_note)::text) <= 200)))
+ck_acad_learning_record_duration_min_non_negative | c | CHECK ((duration_min >= 0))
+ck_acad_learning_record_source | c | CHECK (((source)::text = ANY ((ARRAY['checkin'::character varying, 'manual'::character varying])::text[])))
+ck_acad_learning_record_status | c | CHECK (((status)::text = ANY ((ARRAY['enrolled'::character varying, 'completed'::character varying, 'absent'::character varying, 'cancelled'::character varying])::text[])))
+pk_acad_learning_record | p | PRIMARY KEY (id)
+uq_acad_learning_record_enrollment_id | u | UNIQUE (enrollment_id)
+-- indexes
+ix_acad_learning_record_company_id | CREATE INDEX ix_acad_learning_record_company_id ON public.acad_learning_record USING btree (company_id)
+ix_acad_learning_record_contact_id_status | CREATE INDEX ix_acad_learning_record_contact_id_status ON public.acad_learning_record USING btree (contact_id, status)
+ix_acad_learning_record_session_id | CREATE INDEX ix_acad_learning_record_session_id ON public.acad_learning_record USING btree (session_id)
+pk_acad_learning_record | CREATE UNIQUE INDEX pk_acad_learning_record ON public.acad_learning_record USING btree (id)
+uq_acad_learning_record_enrollment_id | CREATE UNIQUE INDEX uq_acad_learning_record_enrollment_id ON public.acad_learning_record USING btree (enrollment_id)

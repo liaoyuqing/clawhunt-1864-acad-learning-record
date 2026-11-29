@@ -10,3 +10,7 @@ session-id.txt
 HANDOFF.md
 
 precheck-run*.log
+precheck-response.json
+problem-after-submit.json
+submit-response.json
+submit-*.log

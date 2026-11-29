@@ -1,0 +1,6 @@
+$ DATABASE_URL=postgresql+psycopg://<host>/<db> python -m alembic downgrade -1
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0001_acad_learning_record -> , create acad_learning_record
+
+exit_code=0

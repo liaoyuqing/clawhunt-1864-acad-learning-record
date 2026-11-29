@@ -1,14 +1,16 @@
 """约束测试：逐条覆盖验收标准与本单范围。"""
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
-from sqlalchemy import create_engine, func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func, select
+from sqlalchemy.exc import DataError, IntegrityError
 
+from tests.pg_env import database_url_pinned
 from acad.models.acad_learning_record import (
     CORRECTION_NOTE_MAX_LENGTH,
     STATUS_ENTRY_CONDITIONS,
@@ -30,6 +32,7 @@ from acad.services.learning_record_service import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_POSTGRES_MAJOR = 16
 REQUIRED_INDEXES = {
     "ix_acad_learning_record_contact_id_status",
     "ix_acad_learning_record_company_id",
@@ -269,8 +272,9 @@ def test_correction_note_over_200_chars_rejected_by_service(
 
 
 def test_correction_note_over_200_chars_rejected_by_database(db_session, ids):
+    """PostgreSQL 先用 varchar(200) 截断报 DataError，SQLite 则由 CHECK 报 IntegrityError。"""
     db_session.add(_row(ids, correction_note="补" * 201))
-    with pytest.raises(IntegrityError):
+    with pytest.raises((IntegrityError, DataError)):
         db_session.flush()
     db_session.rollback()
 
@@ -349,36 +353,80 @@ def test_required_indexes_exist(engine):
 
 
 # ---------------------------------------------------------------------------
-# 迁移脚本：真实执行 alembic upgrade head，再检查表与索引
+# 迁移链：在 PostgreSQL 16 上真实执行 upgrade head 与 downgrade -1
 # ---------------------------------------------------------------------------
-def test_alembic_migration_creates_table_and_indexes(tmp_path):
+def test_server_is_postgresql_16(server_version):
+    assert server_version == REQUIRED_POSTGRES_MAJOR, (
+        f"这些用例要求 PostgreSQL {REQUIRED_POSTGRES_MAJOR}，当前服务端为 {server_version}"
+    )
+
+
+def test_alembic_migration_creates_table_and_indexes(engine):
+    """migrated_url 夹具已用 alembic upgrade head 建库，这里核对迁移产出的对象。"""
+    inspector = sa.inspect(engine)
+    assert "acad_learning_record" in inspector.get_table_names()
+    names = {index["name"] for index in inspector.get_indexes("acad_learning_record")}
+    assert REQUIRED_INDEXES <= names, f"缺少索引: {sorted(REQUIRED_INDEXES - names)}"
+    unique_names = {
+        constraint["name"]
+        for constraint in inspector.get_unique_constraints("acad_learning_record")
+    }
+    assert "uq_acad_learning_record_enrollment_id" in unique_names
+    check_names = {
+        constraint["name"]
+        for constraint in inspector.get_check_constraints("acad_learning_record")
+    }
+    assert "ck_acad_learning_record_status" in check_names
+    assert "ck_acad_learning_record_source" in check_names
+
+
+def test_migration_downgrade_drops_table_and_upgrade_restores_it(base_url):
+    """upgrade head → downgrade -1 → upgrade head 在 PostgreSQL 16 上全程可跑。"""
     from alembic import command
     from alembic.config import Config
 
-    database_path = tmp_path / "migration.db"
-    config = Config(str(REPO_ROOT / "alembic.ini"))
-    config.set_main_option("script_location", str(REPO_ROOT / "migrations"))
-    config.set_main_option("sqlalchemy.url", f"sqlite:///{database_path}")
-    command.upgrade(config, "head")
-
-    migration_engine = create_engine(f"sqlite:///{database_path}")
+    scratch = "acad_mig_" + uuid.uuid4().hex[:10]
+    admin = sa.create_engine(base_url, isolation_level="AUTOCOMMIT")
     try:
-        inspector = sa.inspect(migration_engine)
-        assert "acad_learning_record" in inspector.get_table_names()
-        names = {
-            index["name"]
-            for index in inspector.get_indexes("acad_learning_record")
-        }
-        assert REQUIRED_INDEXES <= names
+        with admin.connect() as connection:
+            connection.execute(sa.text(f'CREATE DATABASE "{scratch}"'))
+        url = base_url.set(database=scratch)
+        config = Config(str(REPO_ROOT / "alembic.ini"))
+        config.set_main_option("script_location", str(REPO_ROOT / "migrations"))
+        config.set_main_option(
+            "sqlalchemy.url", url.render_as_string(hide_password=False)
+        )
+        with database_url_pinned():
+            command.upgrade(config, "head")
+            command.downgrade(config, "-1")
+
+        probe = sa.create_engine(url)
+        try:
+            tables_after_downgrade = sa.inspect(probe).get_table_names()
+        finally:
+            probe.dispose()
+        assert "acad_learning_record" not in tables_after_downgrade
+
+        with database_url_pinned():
+            command.upgrade(config, "head")
+        probe = sa.create_engine(url)
+        try:
+            tables_after_upgrade = sa.inspect(probe).get_table_names()
+        finally:
+            probe.dispose()
+        assert "acad_learning_record" in tables_after_upgrade
     finally:
-        migration_engine.dispose()
+        with admin.connect() as connection:
+            connection.execute(sa.text(f'DROP DATABASE IF EXISTS "{scratch}" WITH (FORCE)'))
+        admin.dispose()
 
 
-def test_uuid_columns_use_char32_on_sqlite():
-    """SQLAlchemy 2 的 Uuid 在 SQLite 上是 CHAR(32) 文本，不是 INTEGER 亲和。"""
-    from sqlalchemy.dialects import sqlite as sqlite_dialect
-
-    dialect = sqlite_dialect.dialect()
+def test_uuid_columns_are_native_uuid_on_postgresql(engine):
+    """PostgreSQL 16 上 Uuid 落为原生 uuid 类型，不是文本或整数。"""
+    columns = {
+        column["name"]: column
+        for column in sa.inspect(engine).get_columns("acad_learning_record")
+    }
     for column_name in (
         "id",
         "contact_id",
@@ -387,5 +435,5 @@ def test_uuid_columns_use_char32_on_sqlite():
         "session_id",
         "enrollment_id",
     ):
-        column = AcadLearningRecord.__table__.c[column_name]
-        assert column.type.compile(dialect=dialect).upper() == "CHAR(32)"
+        rendered = str(columns[column_name]["type"]).upper()
+        assert rendered == "UUID", f"{column_name} 期望 UUID，实际 {rendered}"
